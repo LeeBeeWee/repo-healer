@@ -194,6 +194,17 @@ $env:FASTEMBED_CACHE_PATH = Join-Path (Get-Location) '.repo_healer\fastembed_cac
 
 本次复测仅覆盖同一题，不能据此比较三种检索策略在整个数据集上的表现。
 
+### Requests、pytest 和 SymPy 跨仓库实测
+
+固定代码版本 `410d2c4`，三个仓库各取一题，单次组和多步组使用相同的 BM25 + AST 检索。候选补丁在独立副本上评分，三个仓库的原始缺陷均已复现。
+
+| 配置 | Requests #1142 | pytest #7571 | SymPy #23950 | 通过题数 | 总估算成本 |
+| --- | --- | --- | --- | ---: | ---: |
+| `exp1_bm25_ast` | 目标测试失败 | 引入回归 | 导出差异失败 | 0/3 | ¥0.025466 |
+| `exp3_bm25_ast` | 6 项全通过 | 生成的 fixture 不兼容 | 生成的测试未复现问题 | 1/3 | ¥0.254720 |
+
+两组的首次定位 Recall@5 均为 2/3。提高 Git 操作时限后，离线重放 SymPy 单次组的原始编辑成功导出了差异，但核心测试仍未通过。详见[评测设计与失败分析](docs/evaluations/cross-repo-410d2c4.md)和[逐项复验明细](docs/evaluations/cross-repo-410d2c4.json)。这些是小样本本地结果，每题每组只跑一次。
+
 ### 24 题子集结果
 
 以下表格留给完整子集评测，单题结果不计入此表。

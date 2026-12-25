@@ -1,0 +1,530 @@
+{
+  "code_commit": "410d2c4fb847a1bf51b49ad1135b8bfd7fe2a21e",
+  "batch": "verified-20261225-134804-5cbfc139",
+  "dataset_revision": "78f471bf655a3137b2e8a75af1501690ec009ec3",
+  "judge": "Local pytest probe on Docker fallback images, not the official SWE-bench harness",
+  "workers": 2,
+  "total_limit_cny": 3.0,
+  "estimated_cost_cny": 0.280186,
+  "peak_cny_per_million_hit_miss_output": {
+    "deepseek-flash": [
+      0.04,
+      2,
+      8
+    ],
+    "deepseek-v4-pro": [
+      0.3,
+      9,
+      27
+    ]
+  },
+  "docker_images": {
+    "repo-healer-requests:22623bd8c265": "sha256:2751c908c31903ade90890cc85ca428ab84bcbe32bd1565f47c703694136596c",
+    "repo-healer-pytest:422685d0bdc1": "sha256:a1649469abffd3fbe84bef9cd963e710ae5408b1f666436bc1a6371f7ae2ea4b",
+    "repo-healer-sympy:88664e6e0b78": "sha256:2d787be02d39280fe183e972e75ff3d014cc5e3e5fe5e636049bab9430e18b77"
+  },
+  "runs": [
+    {
+      "instance_id": "psf__requests-1142",
+      "preset": "exp1_bm25_ast",
+      "run_id": "ac89d04c151c4e36a40f7e4a84dcca65",
+      "repo": "psf/requests",
+      "base_commit": "22623bd8c265b78b161542663ee980738441c307",
+      "image": "repo-healer-requests:22623bd8c265",
+      "budget_cny": 0.1,
+      "pass_at_1": false,
+      "baseline_ok": true,
+      "fail_to_pass": 1,
+      "pass_to_pass": 5,
+      "badcase": "regression_broken",
+      "stage": "grade",
+      "failure_reason": "regression_broken",
+      "agent_status": "patched",
+      "recall_at_5": 1.0,
+      "initial_candidates": [
+        "requests/models.py",
+        "requests/cookies.py",
+        "requests/utils.py",
+        "requests/adapters.py",
+        "requests/packages/urllib3/request.py"
+      ],
+      "steps": 2,
+      "patch_retries": 0,
+      "latency_sec": 10.5325,
+      "total_tokens": 3586,
+      "prompt_tokens": 3452,
+      "completion_tokens": 134,
+      "cache_hit_tokens": 0,
+      "cost_cny": 0.007976,
+      "model_calls": {
+        "deepseek-flash": 1
+      },
+      "patch_sha256": "cad8c7b682abfe74dbacacb07224c551f30beda44f2151a64bfce0803fe69a52",
+      "calls": [
+        {
+          "phase": "patch",
+          "model": "deepseek-flash",
+          "prompt_tokens": 3452,
+          "cache_hit_tokens": 0,
+          "completion_tokens": 134,
+          "cost_cny": 0.007976
+        }
+      ]
+    },
+    {
+      "instance_id": "psf__requests-1142",
+      "preset": "exp3_bm25_ast",
+      "run_id": "efd3fd0b3fbc45e8aedfba982ab14097",
+      "repo": "psf/requests",
+      "base_commit": "22623bd8c265b78b161542663ee980738441c307",
+      "image": "repo-healer-requests:22623bd8c265",
+      "budget_cny": 0.88,
+      "pass_at_1": true,
+      "baseline_ok": true,
+      "fail_to_pass": 1,
+      "pass_to_pass": 5,
+      "badcase": null,
+      "stage": "grade",
+      "failure_reason": "",
+      "agent_status": "succeeded",
+      "recall_at_5": 1.0,
+      "initial_candidates": [
+        "requests/models.py",
+        "requests/cookies.py",
+        "requests/utils.py",
+        "requests/adapters.py",
+        "requests/packages/urllib3/request.py"
+      ],
+      "steps": 6,
+      "patch_retries": 0,
+      "latency_sec": 35.1082,
+      "total_tokens": 43173,
+      "prompt_tokens": 41158,
+      "completion_tokens": 2015,
+      "cache_hit_tokens": 16768,
+      "cost_cny": 0.146126,
+      "model_calls": {
+        "deepseek-flash": 4,
+        "deepseek-v4-pro": 1
+      },
+      "patch_sha256": "763408fd6ab47b10c1740a85d21befbde5ca4c6bffae130733ba0d6cd78c4656",
+      "calls": [
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 7744,
+          "cache_hit_tokens": 0,
+          "completion_tokens": 112,
+          "cost_cny": 0.016384
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 8946,
+          "cache_hit_tokens": 7808,
+          "completion_tokens": 74,
+          "cost_cny": 0.00318
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 9595,
+          "cache_hit_tokens": 8960,
+          "completion_tokens": 253,
+          "cost_cny": 0.003652
+        },
+        {
+          "phase": "reproduce",
+          "model": "deepseek-flash",
+          "prompt_tokens": 6747,
+          "cache_hit_tokens": 0,
+          "completion_tokens": 330,
+          "cost_cny": 0.016134
+        },
+        {
+          "phase": "patch",
+          "model": "deepseek-v4-pro",
+          "prompt_tokens": 8126,
+          "cache_hit_tokens": 0,
+          "completion_tokens": 1246,
+          "cost_cny": 0.106776
+        }
+      ]
+    },
+    {
+      "instance_id": "pytest-dev__pytest-7571",
+      "preset": "exp1_bm25_ast",
+      "run_id": "88b0b20839b942b6ab6f6614e9ee71ad",
+      "repo": "pytest-dev/pytest",
+      "base_commit": "422685d0bdc110547535036c1ff398b5e1c44145",
+      "image": "repo-healer-pytest:422685d0bdc1",
+      "budget_cny": 0.1,
+      "pass_at_1": false,
+      "baseline_ok": true,
+      "fail_to_pass": 1,
+      "pass_to_pass": 14,
+      "badcase": "regression_broken",
+      "stage": "grade",
+      "failure_reason": "regression_broken",
+      "agent_status": "patched",
+      "recall_at_5": 1.0,
+      "initial_candidates": [
+        "testing/test_capture.py",
+        "src/_pytest/logging.py",
+        "testing/test_config.py",
+        "testing/test_terminal.py",
+        "testing/acceptance_test.py"
+      ],
+      "steps": 2,
+      "patch_retries": 0,
+      "latency_sec": 32.9811,
+      "total_tokens": 3900,
+      "prompt_tokens": 3692,
+      "completion_tokens": 208,
+      "cache_hit_tokens": 256,
+      "cost_cny": 0.008546,
+      "model_calls": {
+        "deepseek-flash": 1
+      },
+      "patch_sha256": "4bc6052242283df9e732b96403aa234c886f8bbbd0dda4e21a5434d79ebf255b",
+      "calls": [
+        {
+          "phase": "patch",
+          "model": "deepseek-flash",
+          "prompt_tokens": 3692,
+          "cache_hit_tokens": 256,
+          "completion_tokens": 208,
+          "cost_cny": 0.008546
+        }
+      ]
+    },
+    {
+      "instance_id": "pytest-dev__pytest-7571",
+      "preset": "exp3_bm25_ast",
+      "run_id": "3f01048fddbf4b2e833b3d73f9321317",
+      "repo": "pytest-dev/pytest",
+      "base_commit": "422685d0bdc110547535036c1ff398b5e1c44145",
+      "image": "repo-healer-pytest:422685d0bdc1",
+      "budget_cny": 0.88,
+      "pass_at_1": false,
+      "baseline_ok": true,
+      "fail_to_pass": 1,
+      "pass_to_pass": 14,
+      "badcase": "repro_failed",
+      "stage": "repair",
+      "failure_reason": "repro_failed",
+      "agent_status": "failed",
+      "recall_at_5": 1.0,
+      "initial_candidates": [
+        "testing/test_capture.py",
+        "src/_pytest/logging.py",
+        "testing/test_config.py",
+        "testing/test_terminal.py",
+        "testing/acceptance_test.py"
+      ],
+      "steps": 7,
+      "patch_retries": 0,
+      "latency_sec": 20.6835,
+      "total_tokens": 84174,
+      "prompt_tokens": 83068,
+      "completion_tokens": 1106,
+      "cache_hit_tokens": 61312,
+      "cost_cny": 0.054812,
+      "model_calls": {
+        "deepseek-flash": 7
+      },
+      "patch_sha256": null,
+      "calls": [
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 7836,
+          "cache_hit_tokens": 768,
+          "completion_tokens": 147,
+          "cost_cny": 0.015343
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 10092,
+          "cache_hit_tokens": 7936,
+          "completion_tokens": 147,
+          "cost_cny": 0.005805
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 12333,
+          "cache_hit_tokens": 10112,
+          "completion_tokens": 147,
+          "cost_cny": 0.006022
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 14289,
+          "cache_hit_tokens": 12416,
+          "completion_tokens": 147,
+          "cost_cny": 0.005419
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 15516,
+          "cache_hit_tokens": 14336,
+          "completion_tokens": 108,
+          "cost_cny": 0.003797
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 16217,
+          "cache_hit_tokens": 15616,
+          "completion_tokens": 79,
+          "cost_cny": 0.002459
+        },
+        {
+          "phase": "reproduce",
+          "model": "deepseek-flash",
+          "prompt_tokens": 6785,
+          "cache_hit_tokens": 128,
+          "completion_tokens": 331,
+          "cost_cny": 0.015967
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-23950",
+      "preset": "exp1_bm25_ast",
+      "run_id": "7f215bcfb1474685a44e597b407ef74e",
+      "repo": "sympy/sympy",
+      "base_commit": "88664e6e0b781d0a8b5347896af74b555e92891e",
+      "image": "repo-healer-sympy:88664e6e0b78",
+      "budget_cny": 0.1,
+      "pass_at_1": false,
+      "baseline_ok": true,
+      "fail_to_pass": 1,
+      "pass_to_pass": 4,
+      "badcase": "patch_apply_error",
+      "stage": "repair",
+      "failure_reason": "patch_apply_error",
+      "agent_status": "failed",
+      "recall_at_5": 0.0,
+      "initial_candidates": [
+        "sympy/logic/boolalg.py",
+        "sympy/sets/sets.py",
+        "sympy/functions/elementary/piecewise.py",
+        "sympy/core/function.py",
+        "sympy/sets/fancysets.py"
+      ],
+      "steps": 2,
+      "patch_retries": 0,
+      "latency_sec": 107.7131,
+      "total_tokens": 4258,
+      "prompt_tokens": 4103,
+      "completion_tokens": 155,
+      "cache_hit_tokens": 256,
+      "cost_cny": 0.008944,
+      "model_calls": {
+        "deepseek-flash": 1
+      },
+      "patch_sha256": null,
+      "calls": [
+        {
+          "phase": "patch",
+          "model": "deepseek-flash",
+          "prompt_tokens": 4103,
+          "cache_hit_tokens": 256,
+          "completion_tokens": 155,
+          "cost_cny": 0.008944
+        }
+      ]
+    },
+    {
+      "instance_id": "sympy__sympy-23950",
+      "preset": "exp3_bm25_ast",
+      "run_id": "1b0d9fa6e4de4f19949e7da48be1c26d",
+      "repo": "sympy/sympy",
+      "base_commit": "88664e6e0b781d0a8b5347896af74b555e92891e",
+      "image": "repo-healer-sympy:88664e6e0b78",
+      "budget_cny": 0.88,
+      "pass_at_1": false,
+      "baseline_ok": true,
+      "fail_to_pass": 1,
+      "pass_to_pass": 4,
+      "badcase": "repro_failed",
+      "stage": "repair",
+      "failure_reason": "repro_failed",
+      "agent_status": "failed",
+      "recall_at_5": 0.0,
+      "initial_candidates": [
+        "sympy/logic/boolalg.py",
+        "sympy/sets/sets.py",
+        "sympy/functions/elementary/piecewise.py",
+        "sympy/core/function.py",
+        "sympy/sets/fancysets.py"
+      ],
+      "steps": 7,
+      "patch_retries": 0,
+      "latency_sec": 72.6519,
+      "total_tokens": 79122,
+      "prompt_tokens": 78218,
+      "completion_tokens": 904,
+      "cache_hit_tokens": 56064,
+      "cost_cny": 0.053782,
+      "model_calls": {
+        "deepseek-flash": 7
+      },
+      "patch_sha256": null,
+      "calls": [
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 8276,
+          "cache_hit_tokens": 768,
+          "completion_tokens": 74,
+          "cost_cny": 0.015639
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 8915,
+          "cache_hit_tokens": 8320,
+          "completion_tokens": 127,
+          "cost_cny": 0.002539
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 10960,
+          "cache_hit_tokens": 8960,
+          "completion_tokens": 151,
+          "cost_cny": 0.005566
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 12475,
+          "cache_hit_tokens": 11008,
+          "completion_tokens": 113,
+          "cost_cny": 0.004278
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 14264,
+          "cache_hit_tokens": 12544,
+          "completion_tokens": 110,
+          "cost_cny": 0.004822
+        },
+        {
+          "phase": "locate",
+          "model": "deepseek-flash",
+          "prompt_tokens": 15972,
+          "cache_hit_tokens": 14336,
+          "completion_tokens": 79,
+          "cost_cny": 0.004477
+        },
+        {
+          "phase": "reproduce",
+          "model": "deepseek-flash",
+          "prompt_tokens": 7356,
+          "cache_hit_tokens": 128,
+          "completion_tokens": 250,
+          "cost_cny": 0.016461
+        }
+      ]
+    }
+  ],
+  "replay": {
+    "psf__requests-1142": {
+      "baseline": {
+        "test_requests.py::RequestsTestCase::test_basic_building": "passed",
+        "test_requests.py::RequestsTestCase::test_entry_points": "passed",
+        "test_requests.py::RequestsTestCase::test_invalid_url": "passed",
+        "test_requests.py::RequestsTestCase::test_no_content_length": "failed",
+        "test_requests.py::RequestsTestCase::test_params_are_added_before_fragment": "passed",
+        "test_requests.py::RequestsTestCase::test_path_is_not_double_encoded": "passed"
+      },
+      "exp1_bm25_ast": {
+        "test_requests.py::RequestsTestCase::test_basic_building": "passed",
+        "test_requests.py::RequestsTestCase::test_entry_points": "passed",
+        "test_requests.py::RequestsTestCase::test_invalid_url": "passed",
+        "test_requests.py::RequestsTestCase::test_no_content_length": "failed",
+        "test_requests.py::RequestsTestCase::test_params_are_added_before_fragment": "passed",
+        "test_requests.py::RequestsTestCase::test_path_is_not_double_encoded": "passed"
+      },
+      "exp3_bm25_ast": {
+        "test_requests.py::RequestsTestCase::test_basic_building": "passed",
+        "test_requests.py::RequestsTestCase::test_entry_points": "passed",
+        "test_requests.py::RequestsTestCase::test_invalid_url": "passed",
+        "test_requests.py::RequestsTestCase::test_no_content_length": "passed",
+        "test_requests.py::RequestsTestCase::test_params_are_added_before_fragment": "passed",
+        "test_requests.py::RequestsTestCase::test_path_is_not_double_encoded": "passed"
+      }
+    },
+    "pytest-dev__pytest-7571": {
+      "baseline": {
+        "testing/logging/test_fixture.py::test_caplog_can_override_global_log_level": "passed",
+        "testing/logging/test_fixture.py::test_caplog_captures_despite_exception": "passed",
+        "testing/logging/test_fixture.py::test_caplog_captures_for_all_stages": "passed",
+        "testing/logging/test_fixture.py::test_change_level": "passed",
+        "testing/logging/test_fixture.py::test_change_level_undo": "passed",
+        "testing/logging/test_fixture.py::test_change_level_undos_handler_level": "failed",
+        "testing/logging/test_fixture.py::test_clear": "passed",
+        "testing/logging/test_fixture.py::test_fixture_help": "passed",
+        "testing/logging/test_fixture.py::test_ini_controls_global_log_level": "passed",
+        "testing/logging/test_fixture.py::test_log_access": "passed",
+        "testing/logging/test_fixture.py::test_log_report_captures_according_to_config_option_upon_failure": "passed",
+        "testing/logging/test_fixture.py::test_messages": "passed",
+        "testing/logging/test_fixture.py::test_record_tuples": "passed",
+        "testing/logging/test_fixture.py::test_unicode": "passed",
+        "testing/logging/test_fixture.py::test_with_statement": "passed"
+      },
+      "exp1_bm25_ast": {
+        "testing/logging/test_fixture.py::test_caplog_can_override_global_log_level": "failed",
+        "testing/logging/test_fixture.py::test_caplog_captures_despite_exception": "passed",
+        "testing/logging/test_fixture.py::test_caplog_captures_for_all_stages": "error",
+        "testing/logging/test_fixture.py::test_change_level": "failed",
+        "testing/logging/test_fixture.py::test_change_level_undo": "failed",
+        "testing/logging/test_fixture.py::test_change_level_undos_handler_level": "failed",
+        "testing/logging/test_fixture.py::test_clear": "failed",
+        "testing/logging/test_fixture.py::test_fixture_help": "passed",
+        "testing/logging/test_fixture.py::test_ini_controls_global_log_level": "passed",
+        "testing/logging/test_fixture.py::test_log_access": "failed",
+        "testing/logging/test_fixture.py::test_log_report_captures_according_to_config_option_upon_failure": "passed",
+        "testing/logging/test_fixture.py::test_messages": "failed",
+        "testing/logging/test_fixture.py::test_record_tuples": "failed",
+        "testing/logging/test_fixture.py::test_unicode": "failed",
+        "testing/logging/test_fixture.py::test_with_statement": "passed"
+      },
+      "exp3_bm25_ast": null
+    },
+    "sympy__sympy-23950": {
+      "baseline": {
+        "test_as_set": "failed",
+        "test_binary_symbols": "passed",
+        "test_contains_basic": "passed",
+        "test_issue_10326": "passed",
+        "test_issue_6194": "passed"
+      },
+      "exp1_bm25_ast": null,
+      "exp3_bm25_ast": null
+    }
+  },
+  "supplemental_replay": {
+    "mode": "offline replay of original tool arguments, excluded from scores",
+    "original_run": "7f215bcfb1474685a44e597b407ef74e",
+    "generated_diff": true,
+    "diff_seconds": 40.311,
+    "independent_grade": false,
+    "tests": {
+      "test_contains_basic": "passed",
+      "test_issue_6194": "passed",
+      "test_issue_10326": "passed",
+      "test_binary_symbols": "passed",
+      "test_as_set": "failed"
+    },
+    "code_commit": "cfe2bbeb383314735e6642929860e78fd8f65090"
+  }
+}
