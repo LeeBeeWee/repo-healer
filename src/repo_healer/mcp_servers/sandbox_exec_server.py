@@ -70,9 +70,14 @@ def create_sandbox_exec_server(
         res = sandbox.create_repro_test(path, content)
         return json.dumps(res.model_dump(), ensure_ascii=False, indent=2)
 
-    @server.tool(description="Return the unified `git diff` of all uncommitted changes in the repo.")
+    @server.tool(
+        description="Return the unified `git diff` of all uncommitted changes in the repo."
+    )
     async def git_diff() -> str:
-        diff = await sandbox.git_diff()
+        try:
+            diff = await sandbox.git_diff(timeout_sec=default_timeout_sec)
+        except TimeoutError:
+            return f"ERROR: git diff timed out after {default_timeout_sec}s"
         return diff or "(no uncommitted changes)"
 
     @server.tool(
@@ -82,10 +87,11 @@ def create_sandbox_exec_server(
         )
     )
     async def git_reset_checkpoint() -> str:
-        res = await sandbox.git_reset_checkpoint()
+        res = await sandbox.git_reset_checkpoint(timeout_sec=default_timeout_sec)
         return json.dumps(
             {
                 "ok": res.exit_code == 0,
+                "timed_out": res.timed_out,
                 "exit_code": res.exit_code,
                 "output": res.format_for_agent(max_chars=sandbox.output_max_chars),
             },

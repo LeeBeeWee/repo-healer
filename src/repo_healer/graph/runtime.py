@@ -245,8 +245,11 @@ class Runtime:
             span.add_event("response", {"output": output})
             if name == "hybrid_search" and raw.startswith("["):
                 span.attributes["candidates"] = [hit["file_path"] for hit in json.loads(raw)[:5]]
+            git_timeout = name == "git_diff" and raw.startswith("ERROR: git diff timed out")
             if name in {"run_command", "git_reset_checkpoint"} and raw.startswith("{"):
-                span.attributes["sandbox_exit_code"] = json.loads(raw)["exit_code"]
+                command_result = json.loads(raw)
+                span.attributes["sandbox_exit_code"] = command_result["exit_code"]
+                git_timeout = name == "git_reset_checkpoint" and command_result.get("timed_out")
             if raw.startswith("ERROR"):
                 span.status = "ERROR"
             await self.emit(
@@ -257,6 +260,9 @@ class Runtime:
                 output=output,
                 sandbox_exit_code=span.attributes.get("sandbox_exit_code"),
             )
+            if git_timeout:
+                span.status = "ERROR"
+                raise RunFailure("timeout", f"{name} exceeded {self.config.sandbox_timeout_sec}s")
             return raw
 
     async def structured(self, state: AgentState, name: str, **args: Any) -> dict[str, Any]:

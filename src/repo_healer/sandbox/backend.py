@@ -95,21 +95,23 @@ class SandboxBackend(ABC):
     ) -> CommandResult:
         """Run a shell command with hard timeout and head/tail truncated output."""
 
-    async def git_diff(self) -> str:
+    async def git_diff(self, *, timeout_sec: int = 120) -> str:
         # A patch is an artifact. Only truncate its presentation in the model context.
         res = await self.run_command(
             f"{self._git} diff --no-ext-diff --no-textconv --no-color",
-            timeout_sec=30,
+            timeout_sec=timeout_sec,
             truncate=False,
         )
+        if res.timed_out:
+            raise TimeoutError(f"git diff exceeded {timeout_sec}s")
         if res.exit_code != 0:
             raise RuntimeError(f"git diff failed: {res.format_for_agent()}")
         return res.stdout
 
-    async def git_reset_checkpoint(self) -> CommandResult:
+    async def git_reset_checkpoint(self, *, timeout_sec: int = 120) -> CommandResult:
         """Discard uncommitted edits and untracked temporary files to restore a clean slate."""
         return await self.run_command(
-            f"{self._git} checkout -- . && {self._git} clean -fd", timeout_sec=30
+            f"{self._git} checkout -- . && {self._git} clean -fd", timeout_sec=timeout_sec
         )
 
     def apply_search_replace(

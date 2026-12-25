@@ -7,9 +7,7 @@ from pathlib import Path
 
 def prepare_probe(root: Path, files: list[str], ids: list[str] | None = None) -> None:
     shutil.copyfile(Path(__file__).with_name("_pytest_probe.py"), root / "_rh_probe.py")
-    (root / ".rh_input.json").write_text(
-        json.dumps({"ids": ids, "files": files}), encoding="utf-8"
-    )
+    (root / ".rh_input.json").write_text(json.dumps({"ids": ids, "files": files}), encoding="utf-8")
 
 
 def read_results(root: Path) -> dict[str, str]:

@@ -203,6 +203,18 @@ def test_product(x):
     assert "test_product[2]: missing" in state["attempts"][0]["output"]
 
 
+async def test_git_timeout_does_not_trigger_model_retry(repo, settings, monkeypatch):
+    from repo_healer.sandbox import LocalSubprocessSandbox
+
+    monkeypatch.setattr(LocalSubprocessSandbox, "git_diff", AsyncMock(side_effect=TimeoutError))
+    mock = client(patch())
+    cfg = ExperimentConfig.preset("exp1_bm25_ast")
+    state = await RepairEngine(settings, client=mock).run(repo, ISSUE, config=cfg, backend="local")
+    assert state["failure_reason"] == "timeout"
+    assert not state["patch_diff"]
+    assert mock.chat.completions.create.await_count == 1
+
+
 async def test_bad_patch_rolls_back_recreates_test_and_relocates(repo, settings):
     mock = client(
         reply("calc"),

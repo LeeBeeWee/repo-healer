@@ -63,7 +63,11 @@ def main() -> None:
             dockerfile,
             "--build-arg",
             f"BASE_COMMIT={commit}",
-            *(["--build-arg", f"PYTEST_SERIES={series}"] if dockerfile == "pytest.Dockerfile" else []),
+            *(
+                ["--build-arg", f"PYTEST_SERIES={series}"]
+                if dockerfile == "pytest.Dockerfile"
+                else []
+            ),
             "--tag",
             tag,
             ".",
