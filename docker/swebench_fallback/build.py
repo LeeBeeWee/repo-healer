@@ -14,7 +14,7 @@ DATA = HERE.parents[1] / "src/repo_healer/eval/datasets/verified.jsonl"
 REPOS = {"pytest-dev/pytest", "psf/requests", "pallets/flask", "sympy/sympy"}
 
 
-def images() -> dict[str, tuple[str, str, str]]:
+def images() -> dict[str, tuple[str, str, str, str]]:
     """Validate the whole manifest before submitting the first build."""
     plans = {}
     for line in DATA.read_text(encoding="utf-8").splitlines():
@@ -32,7 +32,7 @@ def images() -> dict[str, tuple[str, str, str]]:
         if not (HERE / dockerfile).is_file():
             raise FileNotFoundError(dockerfile)
         tag = f"repo-healer-{project}:{commit[:12]}"
-        plans[instance] = (tag, commit, dockerfile)
+        plans[instance] = (tag, commit, dockerfile, row["version"])
     return plans
 
 
@@ -46,7 +46,7 @@ def main() -> None:
     args = parser.parse_args()
     plans = images()
     if args.list:
-        for instance, (tag, _, _) in plans.items():
+        for instance, (tag, _, _, _) in plans.items():
             print(instance, tag)
         return
     if not args.instances:
@@ -55,7 +55,7 @@ def main() -> None:
         parser.error(f"Unknown instance IDs: {sorted(missing)}")
     print(f"Build context: {HERE}")
     for instance in dict.fromkeys(args.instances):
-        tag, commit, dockerfile = plans[instance]
+        tag, commit, dockerfile, series = plans[instance]
         command = [
             "docker",
             "build",
@@ -63,6 +63,7 @@ def main() -> None:
             dockerfile,
             "--build-arg",
             f"BASE_COMMIT={commit}",
+            *(["--build-arg", f"PYTEST_SERIES={series}"] if dockerfile == "pytest.Dockerfile" else []),
             "--tag",
             tag,
             ".",

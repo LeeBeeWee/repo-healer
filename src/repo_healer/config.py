@@ -9,7 +9,9 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 RetrievalMode = Literal["keyword", "vector", "bm25_ast", "hybrid_rrf"]
-PresetName = Literal["exp0", "exp1_vector", "exp1_bm25_ast", "exp1_hybrid", "exp2", "exp3"]
+PresetName = Literal[
+    "exp0", "exp1_vector", "exp1_bm25_ast", "exp1_hybrid", "exp2", "exp3", "exp3_bm25_ast"
+]
 PositiveCost = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 
@@ -137,6 +139,11 @@ class ExperimentConfig(BaseModel):
                 enable_model_routing=False,
                 uniform_model_override="deepseek-reasoner",
                 enable_prefix_cache_layout=False,
+            )
+        if preset_name == "exp3_bm25_ast":
+            # Keep the full repair loop comparable on CPU-only hosts.
+            return cls.preset("exp3").model_copy(
+                update={"name": "exp3_routed_bm25_ast", "retrieval_mode": "bm25_ast"}
             )
         if preset_name != "exp3":
             raise ValueError(f"Unknown experiment preset: {preset_name}")

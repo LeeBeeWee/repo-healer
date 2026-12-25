@@ -21,6 +21,18 @@ def _read(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def test_cpu_comparison_keeps_the_full_loop_and_uses_the_single_shot_retriever():
+    settings = Settings(_env_file=None, eval_preset_budgets_cny={"exp3_bm25_ast": 0.88})
+    cpu = runner.evaluation_config("exp3_bm25_ast", settings, live=True)
+    full = runner.evaluation_config("exp3", settings, live=True)
+    single = runner.evaluation_config("exp1_bm25_ast", settings, live=True)
+    assert cpu.max_cost_cny_budget == 0.88
+    assert cpu.retrieval_mode == single.retrieval_mode == "bm25_ast"
+    assert cpu.enable_verify_loop and not single.enable_verify_loop
+    exclude = {"max_cost_cny_budget", "name", "retrieval_mode"}
+    assert cpu.model_dump(exclude=exclude) == full.model_dump(exclude=exclude)
+
+
 def test_live_arms_keep_the_model_tier_and_use_their_reserved_budget():
     settings = Settings(
         fast_model="deepseek-flash",

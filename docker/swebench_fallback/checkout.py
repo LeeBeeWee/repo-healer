@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def main() -> None:
-    repo, commit = sys.argv[1:]
+    repo, commit = sys.argv[1:3]
     if Path.cwd() != Path("/testbed") or any(Path.cwd().iterdir()):
         raise RuntimeError("Expected an empty /testbed")
     if not re.fullmatch("[0-9a-f]{40}", commit):
@@ -21,6 +21,16 @@ def main() -> None:
     subprocess.run(["git", "checkout", "--detach", "-q", "FETCH_HEAD"], check=True)
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != commit:
         raise RuntimeError("HEAD differs from BASE_COMMIT")
+
+    # These shallow snapshots lack the tags used by setuptools-scm. Provide
+    # explicit local version metadata without changing any tracked source.
+    version_path = Path("src/_pytest/_version.py")
+    if repo == "pytest-dev/pytest" and not version_path.exists():
+        series = sys.argv[3]
+        if not re.fullmatch(r"\d+\.\d+", series):
+            raise ValueError("Expected pytest major.minor from the dataset")
+        version = f"{series}.0+g{commit[:12]}"
+        version_path.write_text(f"version = __version__ = {version!r}\n", encoding="utf-8")
 
     # Dependencies live outside /testbed. The target itself must resolve to the checkout.
     project = repo.split("/")[1]

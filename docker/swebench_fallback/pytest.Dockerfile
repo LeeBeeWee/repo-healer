@@ -18,5 +18,6 @@ WORKDIR /testbed
 ENV PYTHONPATH=/testbed/src:/testbed
 COPY checkout.py /opt/repo-healer/checkout.py
 ARG BASE_COMMIT
-RUN python /opt/repo-healer/checkout.py pytest-dev/pytest "$BASE_COMMIT"
+ARG PYTEST_SERIES
+RUN python /opt/repo-healer/checkout.py pytest-dev/pytest "$BASE_COMMIT" "$PYTEST_SERIES"
 CMD ["/bin/bash"]
