@@ -1,0 +1,32 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets & local runtime data
+.env
+.env.local
+data/
+*.db
+*.db-shm
+*.db-wal
+.repo_healer/
+runs/
+eval_outputs/
+
+# Testing & linters
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

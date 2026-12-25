@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>RepoHealer · 修复工作台</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/tailwind.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <svg class="hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M3 12h12m4 0h2"/><circle cx="9" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V5q0-1 1-1h5l3 3h8q1 0 1 1v3M3 19l3-8h16l-3 8z"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="19" r="2.6"/><path d="M6 8v8m12-7c0 6-12 0-12 7"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5v5h5m-5-1a9 9 0 1 1 1 8m8-10v5l3 2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></symbol>
+    <symbol id="i-reproduce" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3m-7 12h10"/></symbol>
+    <symbol id="i-patch" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-verify" viewBox="0 0 24 24"><path d="M12 2L4 5v6q0 7 8 11 8-4 8-11V5zM8 12l3 3 5-6"/></symbol>
+    <symbol id="i-reflect" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M4 9a8 8 0 0 1 16 1m0 5a8 8 0 0 1-16-1"/></symbol>
+    <symbol id="i-human_review" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-diff" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 11h5m-2.5-2.5v5M9 17h5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5q-2 0-2 2v9q0 2 2 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5l5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-5m5 5V6m5 10V9"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 6l6 6-6 6m9 0h7"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9zM19 2v6m-3-3h6"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M21 7a6 6 0 0 1-8 7L6 21a2 2 0 0 1-3-3l7-7a6 6 0 0 1 7-8l-4 4 4 4z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v13m-5-5l5 5 5-5M5 21h14"/></symbol>
+  </svg>
+  <header class="flex items-center justify-between">
+    <div class="flex items-center brand"><img src="/static/mark.svg" width="33" height="33" alt="">RepoHealer<span>修复工作台</span></div>
+    <div class="flex items-center gap-4">
+      <span id="connection" class="flex items-center gap-2"><i class="dot"></i><span>连接中</span></span>
+      <button id="helpButton" class="quiet flex items-center gap-2" title="使用说明" aria-label="使用说明"><svg><use href="#i-help"/></svg><span>使用说明</span></button>
+    </div>
+  </header>
+  <nav id="tabs" aria-label="工作区">
+    <button data-view="config">任务</button><button data-view="trace">执行追踪</button><button data-view="patches">补丁与指标</button>
+  </nav>
+  <main class="grid" data-view="trace">
+    <aside id="config">
+      <form id="create" class="pane">
+        <div class="heading flex items-center justify-between">
+          <h2><svg><use href="#i-sliders"/></svg>任务配置</h2>
+          <button type="button" id="clear" class="quiet compact" title="重置表单">重置</button>
+        </div>
+        <label for="repo">仓库路径</label>
+        <div class="relative">
+          <svg class="leading absolute"><use href="#i-folder"/></svg>
+          <input id="repo" type="text" required placeholder="E:\projects\my-repo" autocomplete="off" spellcheck="false">
+        </div>
+        <label for="issue">Issue 描述</label>
+        <textarea id="issue" rows="3" required maxlength="64000" placeholder="描述出现的问题、复现步骤及预期行为…"></textarea>
+        <label for="preset">实验预设</label>
+        <select id="preset">
+          <option value="exp0">Exp 0 · 关键词基线</option>
+          <option value="exp1_vector">Exp 1 · 向量检索</option>
+          <option value="exp1_bm25_ast">Exp 1 · BM25 + AST</option>
+          <option value="exp1_hybrid">Exp 1 · 混合检索</option>
+          <option value="exp2">Exp 2 · 单模型自愈</option>
+          <option value="exp3" selected>Exp 3 · 分层路由自愈</option>
+        </select>
+        <div class="pair grid gap-3">
+          <div><label for="retrieval">检索方式</label>
+            <select id="retrieval"><option value="hybrid_rrf">Hybrid RRF</option><option value="keyword">Keyword</option><option value="vector">Vector</option><option value="bm25_ast">BM25 + AST</option></select>
+          </div>
+          <div><label for="backend">沙箱</label>
+            <select id="backend"><option value="docker">Docker</option><option value="local">Local</option></select>
+          </div>
+        </div>
+        <p class="warning" id="localWarning" hidden>仅用于可信代码。生成的测试会在本机执行。</p>
+        <div class="switches">
+          <label class="toggle"><span>模型分层路由</span><input type="checkbox" role="switch" id="routing" checked></label>
+          <label class="toggle"><span>人工审批 <small>HITL</small></span><input type="checkbox" role="switch" id="hitl"></label>
+        </div>
+        <p class="hint" id="modeHint" hidden></p>
+        <button id="start" class="primary w-full flex items-center justify-center gap-2"><svg><use href="#i-play"/></svg>开始修复</button>
+        <p class="warning" id="formError" role="alert" hidden></p>
+      </form>
+      <section class="pane stages">
+        <div class="heading flex items-center justify-between"><h2><svg><use href="#i-branch"/></svg>阶段进度</h2><span class="mono" id="stepText"></span></div>
+        <ol class="flex justify-between" id="progress"></ol>
+      </section>
+      <section class="pane history">
+        <div class="heading flex items-center justify-between">
+          <h2><svg><use href="#i-history"/></svg>历史任务</h2>
+          <button id="refresh" class="icon" aria-label="刷新历史" title="刷新历史"><svg><use href="#i-reflect"/></svg></button>
+        </div>
+        <div id="history"></div>
+      </section>
+    </aside>
+    <section class="column flex flex-col min-w-0" id="trace">
+      <div class="bar flex items-center justify-between">
+        <h2><svg><use href="#i-activity"/></svg>执行追踪</h2>
+        <div class="flex items-center gap-2">
+          <select id="filter" aria-label="筛选事件"><option value="all">全部事件</option><option value="llm">模型调用</option><option value="tool">MCP 工具</option><option value="sandbox">沙箱输出</option></select>
+          <button class="icon" id="follow" aria-label="自动滚动" title="自动滚动" aria-pressed="true"><svg><use href="#i-down"/></svg></button>
+        </div>
+      </div>
+      <div id="context" class="pane">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="badge" id="status" role="status">就绪</span><span id="meta" class="mono truncate"></span>
+          </div>
+          <button class="quiet flex items-center gap-1 flex-shrink-0" id="replay" hidden><svg><use href="#i-play"/></svg>重播</button>
+        </div>
+        <h1 id="title">等待任务</h1>
+      </div>
+      <div id="timeline" class="flex-1" tabindex="0" aria-label="事件时间线"></div>
+      <div class="pane" id="review" hidden>
+        <h2><svg><use href="#i-human_review"/></svg>等待人工审批</h2>
+        <textarea id="feedback" rows="2" maxlength="8000" aria-label="修改意见" placeholder="输入修改意见，打回时必填"></textarea>
+        <div class="flex items-center gap-2">
+          <button class="primary" data-decision="approve">批准</button>
+          <button class="secondary" data-decision="revise">打回修改</button>
+          <button class="quiet danger" data-decision="abort">中止任务</button>
+        </div>
+        <p id="reviewError" class="warning" role="alert" hidden></p>
+      </div>
+      <div class="foot flex items-center justify-between">
+        <span class="flex items-center gap-2"><i class="dot"></i><span id="streamState">等待连接</span></span>
+        <span id="count" class="mono"></span>
+      </div>
+    </section>
+    <aside class="column flex flex-col min-w-0" id="patches">
+      <div class="bar flex items-center justify-between">
+        <h2><svg><use href="#i-diff"/></svg>补丁预览</h2>
+        <div class="flex items-center gap-2">
+          <span class="mono" id="changes"></span>
+          <button class="icon" id="copy" aria-label="复制补丁" title="复制补丁" disabled><svg><use href="#i-copy"/></svg></button>
+          <button class="icon" id="download" aria-label="下载补丁" title="下载补丁" disabled><svg><use href="#i-download"/></svg></button>
+        </div>
+      </div>
+      <div id="diffView" class="flex-1" tabindex="0" aria-label="Unified Diff"></div>
+      <section id="metrics">
+        <div class="bar flex items-center justify-between">
+          <h2><svg><use href="#i-chart"/></svg>运行指标</h2>
+          <span class="mono flex items-center gap-2"><svg><use href="#i-clock"/></svg><time id="elapsed">00:00</time></span>
+        </div>
+        <dl class="grid">
+          <div><dt>Prompt Tokens</dt><dd id="prompt">0</dd></div>
+          <div><dt>Completion Tokens</dt><dd id="completion">0</dd></div>
+          <div><dt>Prefix Cache 命中率</dt><dd id="cache">—</dd></div>
+          <div><dt>预估成本 <small>CNY</small></dt><dd id="cost">¥0.0000</dd></div>
+        </dl>
+        <div class="distribution">
+          <div class="flex justify-between items-center"><h3>模型调用分布</h3><span id="calls"></span></div>
+          <div id="models"></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+  <dialog id="help">
+    <div class="flex items-center justify-between"><h2>使用说明</h2>
+      <button class="icon" id="closeHelp" aria-label="关闭"><svg><use href="#i-cross"/></svg></button>
+    </div>
+    <p>在服务所在机器上配置 <code>.env</code> 中的 <code>REPO_HEALER_LLM_API_KEY</code> 并重启服务。提交时会向模型提供 Issue 和相关源码，按实际用量计费。示例回放完全离线。</p>
+    <p>输入本地仓库路径并描述问题。Docker 需要预先构建镜像，Local 会在本机运行测试，仅适用于可信代码。首次使用向量检索可能下载本地模型。</p>
+    <p>Exp 0、Exp 1 只生成补丁。Exp 2、Exp 3 会复现问题、验证补丁并在失败后重试。开启人工审批后，每次生成补丁都会暂停，供你批准、打回或中止。</p>
+    <p>所有改动都在独立工作副本中完成。下载补丁后，在目标仓库用 <code>git apply --check patch.diff</code> 检查，再用 <code>git apply patch.diff</code> 应用。</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
