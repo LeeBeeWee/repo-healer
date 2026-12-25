@@ -147,6 +147,62 @@ async def test_self_heal_tool_scope_cache_trace_and_artifact(repo, settings):
     subprocess.run(["git", "apply", "--check", str(artifact)], check=True, cwd=repo)
 
 
+@pytest.mark.parametrize("when_unavailable", ["pytest.skip('unavailable')", "pytest.xfail('todo')"])
+async def test_passed_neighbor_cannot_mask_unfixed_reproducer(repo, settings, when_unavailable):
+    # Baseline: target fails, control passes. The invalid patch makes pytest exit
+    # zero with only the control passing, and also passes the separate regression.
+    source = f"""import pytest
+from calc import product
+
+def test_target():
+    value = product(2, 3)
+    if value is None:
+        {when_unavailable}
+    assert value == 6
+
+def test_control():
+    assert product(0, 0) == 0
+"""
+    mock = client(reply("calc.product"), repro(source), patch("return 0 if a == 0 else None"))
+    cfg = ExperimentConfig(max_patch_retries=0)
+    state = await RepairEngine(settings, client=mock, embedder=OfflineEmbedder()).run(
+        repo, ISSUE, config=cfg, backend="local"
+    )
+    target = state["repro_path"] + "::test_target"
+    assert state["repro_baseline"][target] == "failed"
+    assert state["failure_reason"] == "regression_broken" and not state["patch_diff"]
+    assert f"{target}: skipped (expected passed)" in state["attempts"][0]["output"]
+
+
+async def test_reproducer_keeps_project_plugins_and_ignores_truncated_logs(repo, settings):
+    (repo / "pytest.ini").write_text("[pytest]\naddopts = -p myfixtures\n")
+    (repo / "myfixtures.py").write_text("import pytest\n@pytest.fixture\ndef answer(): return 6\n")
+    source = "from calc import product\ndef test_target(answer): assert product(2, 3) == answer\n"
+    mock = client(reply("calc.product"), repro(source), patch())
+    cfg = ExperimentConfig(tool_output_max_chars=120)
+    state = await RepairEngine(settings, client=mock, embedder=OfflineEmbedder()).run(
+        repo, ISSUE, config=cfg, backend="local"
+    )
+    assert state["status"] == "succeeded", state["error"]
+    assert state["repro_baseline"] == {state["repro_path"] + "::test_target": "failed"}
+
+
+async def test_missing_parameter_cannot_be_replaced_by_passing_parameter(repo, settings):
+    source = """import pytest
+from calc import product
+
+@pytest.mark.parametrize('x', [0, 2] if product(2, 3) is not None else [0, 1])
+def test_product(x):
+    assert product(x, 3) == x * 3
+"""
+    mock = client(reply("calc.product"), repro(source), patch("return None if a == 2 else a*b"))
+    state = await RepairEngine(settings, client=mock, embedder=OfflineEmbedder()).run(
+        repo, ISSUE, config=ExperimentConfig(max_patch_retries=0), backend="local"
+    )
+    assert state["failure_reason"] == "regression_broken"
+    assert "test_product[2]: missing" in state["attempts"][0]["output"]
+
+
 async def test_bad_patch_rolls_back_recreates_test_and_relocates(repo, settings):
     mock = client(
         reply("calc"),
@@ -186,6 +242,7 @@ async def test_hitl_resume_revise_and_approve_after_reopening_sqlite(repo, setti
     start = RepairEngine(settings, client=client(reply("calc"), repro(), patch("return 6")))
     first = await start.run(repo, ISSUE, config=cfg, backend="local")
     assert first["status"] == "paused", first
+    assert first["repro_baseline"] == {first["repro_path"] + "::test_bug": "failed"}
     uid = first["thread_id"]
     work = settings.data_dir / "runs" / uid / "workspace"
     assert not (work / ".env").exists() and (work / "notes.txt").is_file()
@@ -204,6 +261,7 @@ async def test_hitl_resume_revise_and_approve_after_reopening_sqlite(repo, setti
     assert "return 6" not in second["patch_diff"]
     done = await RepairEngine(settings, client=client()).resume(uid, "approve")
     assert done["status"] == "succeeded" and done["decision"] == "approve", done
+    assert done["repro_baseline"] == first["repro_baseline"]
     assert done["total_tokens"] == second["total_tokens"]
     assert [a["outcome"] for a in done["attempts"]] == ["revise", "passed"]
     assert not work.exists()

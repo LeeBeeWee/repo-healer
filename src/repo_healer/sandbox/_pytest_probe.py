@@ -1,4 +1,4 @@
-"""Standalone probe copied to a fresh judge directory. Also runs on older image Pythons."""
+"""Standalone pytest probe shared by the repair graph and the independent judge."""
 
 import json
 import os
@@ -10,7 +10,8 @@ import pytest
 
 class Probe:
     def __init__(self, ids):
-        self.ids = set(ids)
+        # With no selection, retain full node IDs, including class and parameter IDs.
+        self.ids = None if ids is None else set(ids)
         self.nodes = {}
         self.results = {}
 
@@ -18,9 +19,10 @@ class Probe:
         keep, drop = [], []
         seen = set()
         for item in items:
-            node = item.nodeid.replace(os.sep, "/")
-            key = node if node in self.ids else item.name
-            if key not in self.ids:
+            path, sep, test = item.nodeid.partition("::")
+            node = path.replace(os.sep, "/") + sep + test
+            key = node if self.ids is None or node in self.ids else item.name
+            if self.ids is not None and key not in self.ids:
                 drop.append(item)
                 continue
             if key in seen:
@@ -47,9 +49,10 @@ class Probe:
 
 
 if __name__ == "__main__":
-    root = Path.cwd()
+    root = Path(__file__).resolve().parent
     request = json.loads((root / ".rh_input.json").read_text(encoding="utf-8"))
     probe = Probe(request["ids"])
-    code = pytest.main(["-q", "--color=no", "-o", "addopts="] + request["files"], plugins=[probe])
+    args = ["-q", "--color=no", *sys.argv[1:]]
+    code = pytest.main(args + request["files"], plugins=[probe])
     (root / ".rh_result.json").write_text(json.dumps(probe.results), encoding="utf-8")
     sys.exit(int(code))

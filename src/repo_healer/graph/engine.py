@@ -111,6 +111,7 @@ class RepairEngine:
             "repro_content": "",
             "reproduced": False,
             "repro_output": "",
+            "repro_baseline": {},
             "patch_diff": "",
             "attempts": [],
             "reflections": [],
@@ -183,6 +184,7 @@ class RepairEngine:
                     raise ValueError("No paused checkpoint for this thread")
                 values = saved.checkpoint["channel_values"]
                 values.setdefault("initial_candidates", values["candidate_files"][:5])
+                values.setdefault("repro_baseline", {})
                 state = cast(AgentState, {key: values[key] for key in AgentState.__annotations__})
                 if not await store.claim_resume(uid):
                     raise ValueError("Review already processed or in progress")

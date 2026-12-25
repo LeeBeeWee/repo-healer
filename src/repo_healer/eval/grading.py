@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
 import sys
@@ -13,6 +12,7 @@ from repo_healer.config import ExperimentConfig
 from repo_healer.eval.dataset import EvalCase, safe_relative
 from repo_healer.sandbox import SandboxBackend
 from repo_healer.sandbox.backend import workspace_environment, workspace_io
+from repo_healer.sandbox.pytest_results import prepare_probe, read_results
 
 SandboxFactory = Callable[[Path, ExperimentConfig], SandboxBackend]
 
@@ -21,6 +21,13 @@ class GradeFailure(Exception):
     def __init__(self, category: str, detail: str):
         super().__init__(detail)
         self.category = category
+
+
+def pytest_options(case: EvalCase) -> str:
+    # pytest's own test suite registers testdir through "-p pytester" in addopts.
+    # Keep that fixture when clearing unrelated project settings for the judge.
+    plugin = "-p pytester " if case.repo == "pytest-dev/pytest" else ""
+    return plugin + "-o addopts="
 
 
 def _apply(root: Path, patch: str, *, candidate: bool) -> None:
@@ -69,10 +76,7 @@ def _prepare(case: EvalCase, source: Path, judge: Path, patch: str | None) -> No
     if patch is not None:
         _apply(judge, patch, candidate=True)
     _apply(judge, case.test_patch, candidate=False)
-    shutil.copyfile(Path(__file__).with_name("_pytest_probe.py"), judge / "_rh_probe.py")
-    (judge / ".rh_input.json").write_text(
-        json.dumps({"ids": case.test_ids, "files": case.test_files}), encoding="utf-8"
-    )
+    prepare_probe(judge, case.test_files, case.test_ids)
 
 
 async def grade(
@@ -89,20 +93,14 @@ async def grade(
     async with factory(judge, config) as sandbox:
         interpreter = f'"{sys.executable}"' if case.files else "python"
         result = await sandbox.run_command(
-            f"{interpreter} -B _rh_probe.py", config.sandbox_timeout_sec
+            f"{interpreter} -B _rh_probe.py {pytest_options(case)}", config.sandbox_timeout_sec
         )
     if result.timed_out:
         raise GradeFailure("timeout", "Timed out while grading")
     category = "repro_failed" if patch is None else "regression_broken"
-    output = judge / ".rh_result.json"
-    if (
-        result.exit_code not in (0, 1)
-        or not output.is_file()
-        or output.is_symlink()
-        or output.stat().st_size > 1_000_000
-    ):
+    observed = read_results(judge)
+    if result.exit_code not in (0, 1) or not observed:
         raise GradeFailure(category, result.format_for_agent(max_chars=800))
-    observed = json.loads(output.read_text(encoding="utf-8"))
     expected = dict.fromkeys(case.test_ids, "passed")
     if patch is None:
         expected.update(dict.fromkeys(case.fail_to_pass, "failed"))

@@ -35,6 +35,7 @@ class AgentState(TypedDict):
     repro_content: str
     reproduced: bool
     repro_output: str
+    repro_baseline: dict[str, str]
     patch_diff: str
     attempts: list[Attempt]
     reflections: list[str]

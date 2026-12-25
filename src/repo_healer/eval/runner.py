@@ -19,7 +19,7 @@ from uuid import uuid4
 
 from repo_healer.config import ExperimentConfig, PresetName, Settings
 from repo_healer.eval.dataset import DatasetName, EvalCase, load_dataset
-from repo_healer.eval.grading import GradeFailure, grade
+from repo_healer.eval.grading import GradeFailure, grade, pytest_options
 from repo_healer.eval.images import ImageMode, materialize, sandbox_for, select_images
 from repo_healer.eval.offline import OfflineEmbedder, make_client
 from repo_healer.eval.report import BADCASES, render_report
@@ -77,7 +77,7 @@ def regression_command(case: EvalCase, source: Path) -> str:
             nodes.append(node)
     if not nodes:
         raise GradeFailure("repro_failed", "No existing regression tests in the base checkout")
-    return "python -B -m pytest -q -o addopts= " + shlex.join(nodes)
+    return f"python -B -m pytest -q {pytest_options(case)} " + shlex.join(nodes)
 
 
 def evaluation_config(preset: PresetName, settings: Settings, *, live: bool) -> ExperimentConfig:

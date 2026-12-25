@@ -107,6 +107,7 @@ def test_in_loop_regression_only_runs_public_pass_to_pass(tmp_path, instance_id,
     module.parent.mkdir(parents=True)
     module.write_text(f"def {public}(): pass\ndef {obsolete}(): pass\n")
     args = shlex.split(runner.regression_command(case, tmp_path))
+    assert ("pytester" in args) == (case.repo == "pytest-dev/pytest")
     selected = args[args.index("addopts=") + 1 :]
     assert f"{case.test_files[0]}::{public}" in selected
     assert not set(selected).intersection(case.fail_to_pass)
