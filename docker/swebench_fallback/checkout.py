@@ -30,7 +30,13 @@ def main() -> None:
         if not re.fullmatch(r"\d+\.\d+", series):
             raise ValueError("Expected pytest major.minor from the dataset")
         version = f"{series}.0+g{commit[:12]}"
-        version_path.write_text(f"version = __version__ = {version!r}\n", encoding="utf-8")
+        major, minor = map(int, series.split("."))
+        version_tuple = (major, minor, 0, f"g{commit[:12]}")
+        version_path.write_text(
+            f"version = __version__ = {version!r}\n"
+            f"version_tuple = __version_tuple__ = {version_tuple!r}\n",
+            encoding="utf-8",
+        )
 
     # Dependencies live outside /testbed. The target itself must resolve to the checkout.
     project = repo.split("/")[1]

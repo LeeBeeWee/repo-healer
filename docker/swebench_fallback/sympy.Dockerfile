@@ -12,5 +12,9 @@ WORKDIR /testbed
 ENV PYTHONPATH=/testbed/src:/testbed
 COPY checkout.py /opt/repo-healer/checkout.py
 ARG BASE_COMMIT
+# The LaTeX parser in this historical checkout uses the ANTLR 4.7.2 runtime.
+RUN if [ "$BASE_COMMIT" = "b4777fdcef467b7132c055f8ac2c9a5059e6a145" ]; then \
+        python -m pip install --no-cache-dir antlr4-python3-runtime==4.7.2; \
+    fi
 RUN python /opt/repo-healer/checkout.py sympy/sympy "$BASE_COMMIT"
 CMD ["/bin/bash"]
